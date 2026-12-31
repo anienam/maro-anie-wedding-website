@@ -20,9 +20,10 @@ function countdown(){
   Object.entries(values).forEach(([id,n])=>$(id).textContent=String(n).padStart(2,"0"));
 }
 countdown();setInterval(countdown,1000);
-// Demo only: this form does not transmit or store RSVP submissions.
 let keepsakeDetails = null;
-$("rsvpForm").addEventListener("submit", e => {
+const rsvpForm = $("rsvpForm");
+const rsvpSubmitButton = $("rsvpSubmitButton");
+rsvpForm.addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.currentTarget;
   const guestName = form.elements.namedItem("name").value.trim();
@@ -31,15 +32,40 @@ $("rsvpForm").addEventListener("submit", e => {
     ? "We look forward to celebrating with you."
     : "Thank you for sharing your good wishes.";
   const notice = $("notice");
-  notice.textContent = "Thank you for responding. This is a demo form and your RSVP has not been sent or saved yet.";
-  notice.classList.add("is-success");
-  $("keepsakeName").textContent = guestName;
-  $("keepsakeMessage").textContent = response;
-  $("keepsakeStatus").textContent = "";
-  $("rsvpKeepsake").hidden = false;
-  $("keepsakeTitle").focus();
-  keepsakeDetails = { guestName, response };
-  form.reset();
+  const keepsake = $("rsvpKeepsake");
+  notice.classList.remove("is-success");
+  notice.textContent = "Sending your RSVP...";
+  keepsake.hidden = true;
+  rsvpSubmitButton.disabled = true;
+  rsvpSubmitButton.textContent = "SENDING RSVP...";
+
+  try {
+    const result = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" }
+    });
+    if (!result.ok) {
+      throw new Error(`Formspree returned status ${result.status}.`);
+    }
+
+    notice.textContent = "Your RSVP has been sent. Thank you!";
+    notice.classList.add("is-success");
+    $("keepsakeName").textContent = guestName;
+    $("keepsakeMessage").textContent = response;
+    $("keepsakeStatus").textContent = "";
+    keepsake.hidden = false;
+    $("keepsakeTitle").focus();
+    keepsakeDetails = { guestName, response };
+    form.reset();
+  } catch (error) {
+    console.error("RSVP submission failed.", error);
+    notice.textContent =
+      "We couldn't send your RSVP. Your answers are still here; please try again.";
+  } finally {
+    rsvpSubmitButton.disabled = false;
+    rsvpSubmitButton.textContent = "SEND RSVP";
+  }
 });
 $("downloadKeepsake").addEventListener("click", () => {
   if (!keepsakeDetails) return;
@@ -58,7 +84,7 @@ $("downloadKeepsake").addEventListener("click", () => {
     : "";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
   <title id="title">Wedding keepsake for ${name}</title>
-  <desc id="description">${response} White Wedding and Reception, 17 July 2027, Treasure Baptist Church, Asaba.</desc>
+  <desc id="description">${response} White Wedding, 17 July 2027, Treasure Baptist Church, Asaba.</desc>
   <rect width="1200" height="760" fill="#f7f3ec"/>
   <rect x="36" y="36" width="1128" height="688" fill="none" stroke="#d9c7a2" stroke-width="2"/>
   <rect x="52" y="52" width="1096" height="656" fill="none" stroke="#e7dfd1"/>
@@ -68,7 +94,7 @@ $("downloadKeepsake").addEventListener("click", () => {
   <text x="600" y="412" text-anchor="middle" fill="#29251f" font-family="Georgia,serif" font-size="52"${longName}>${name}</text>
   <text x="600" y="468" text-anchor="middle" fill="#777064" font-family="Arial,sans-serif" font-size="20">${response}</text>
   <line x1="520" y1="518" x2="680" y2="518" stroke="#d9c7a2"/>
-  <text x="600" y="570" text-anchor="middle" fill="#29251f" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">WHITE WEDDING &amp; RECEPTION · 17 JULY 2027</text>
+  <text x="600" y="570" text-anchor="middle" fill="#29251f" font-family="Arial,sans-serif" font-size="16" letter-spacing="2">WHITE WEDDING · 17 JULY 2027</text>
   <text x="600" y="610" text-anchor="middle" fill="#777064" font-family="Arial,sans-serif" font-size="15" letter-spacing="1">TREASURE BAPTIST CHURCH · ASABA, NIGERIA</text>
   <text x="600" y="674" text-anchor="middle" fill="#b79a65" font-family="Arial,sans-serif" font-size="12" letter-spacing="3">MADE WITH LOVE</text>
 </svg>`;
@@ -88,20 +114,28 @@ $("downloadKeepsake").addEventListener("click", () => {
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   $("keepsakeStatus").textContent = "Your keepsake is ready to save.";
 });
-$("copyGiftAccount").addEventListener("click", async () => {
-  const accountNumber = $("giftAccountNumber").textContent.trim();
-  const status = $("copyGiftStatus");
-  if (!navigator.clipboard) {
-    status.textContent = "Copy isn't available in this browser. Please copy the account number manually.";
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(accountNumber);
-    status.textContent = "Account number copied.";
-  } catch {
-    status.textContent = "Couldn't copy the account number. Please copy it manually.";
-  }
-});
+function setupGiftAccountCopy(buttonId, accountId, statusId) {
+  $(buttonId).addEventListener("click", async () => {
+    const accountNumber = $(accountId).textContent.trim();
+    const status = $(statusId);
+    if (!navigator.clipboard) {
+      status.textContent = "Copy isn't available in this browser. Please copy the account number manually.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(accountNumber);
+      status.textContent = "Account number copied.";
+    } catch {
+      status.textContent = "Couldn't copy the account number. Please copy it manually.";
+    }
+  });
+}
+setupGiftAccountCopy("copyGiftAccount", "giftAccountNumber", "copyGiftStatus");
+setupGiftAccountCopy(
+  "copyZenithAccount",
+  "zenithAccountNumber",
+  "copyZenithStatus"
+);
 
 const galleryLightbox = $("galleryLightbox");
 const galleryPhotos = [...document.querySelectorAll(".photos .photo img")];
@@ -175,7 +209,7 @@ if (
 
 const galleryTrack = $("galleryTrack");
 const gallerySlides = [...document.querySelectorAll(".photos .photo")];
-const galleryIndicators = [...document.querySelectorAll(".gallery-progress button")];
+const galleryIndicators = [...document.querySelectorAll("#galleryProgress button")];
 const gallerySlideStatus = $("gallerySlideStatus");
 if (
   galleryTrack &&
@@ -231,6 +265,71 @@ if (
     });
   });
   updateGalleryProgress();
+}
+
+const giftCardTrack = $("giftCards");
+const giftCardSlides = [...document.querySelectorAll(".gift-cards .gift-card")];
+const giftCardIndicators = [...document.querySelectorAll("#giftCardProgress button")];
+const giftCardSlideStatus = $("giftCardSlideStatus");
+if (
+  giftCardTrack &&
+  giftCardSlides.length &&
+  giftCardIndicators.length === giftCardSlides.length &&
+  giftCardSlideStatus
+) {
+  let progressFrame = 0;
+  let statusTimer = 0;
+
+  function getCurrentGiftCard() {
+    const trackLeft = giftCardTrack.getBoundingClientRect().left;
+    return giftCardSlides.reduce((closestIndex, slide, index) => {
+      const currentDistance = Math.abs(
+        giftCardSlides[closestIndex].getBoundingClientRect().left - trackLeft
+      );
+      const nextDistance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+      return nextDistance < currentDistance ? index : closestIndex;
+    }, 0);
+  }
+
+  function updateGiftCardProgress(announce = false) {
+    const activeIndex = getCurrentGiftCard();
+    giftCardIndicators.forEach((indicator, index) => {
+      if (index === activeIndex) indicator.setAttribute("aria-current", "true");
+      else indicator.removeAttribute("aria-current");
+    });
+    if (announce) {
+      giftCardSlideStatus.textContent =
+        `Gift account ${activeIndex + 1} of ${giftCardSlides.length}`;
+    }
+  }
+
+  giftCardTrack.addEventListener("scroll", () => {
+    if (!progressFrame) {
+      progressFrame = requestAnimationFrame(() => {
+        progressFrame = 0;
+        updateGiftCardProgress();
+      });
+    }
+    window.clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => updateGiftCardProgress(true), 150);
+  }, { passive: true });
+
+  giftCardIndicators.forEach((indicator, index) => {
+    indicator.addEventListener("click", () => {
+      const trackLeft = giftCardTrack.getBoundingClientRect().left;
+      const slideLeft =
+        giftCardSlides[index].getBoundingClientRect().left -
+        trackLeft +
+        giftCardTrack.scrollLeft;
+      giftCardTrack.scrollTo({
+        left: slideLeft,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth"
+      });
+    });
+  });
+  updateGiftCardProgress();
 }
 
 if (

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f3ec" />
+    <link rel="icon" type="image/png" href="./image/Emblem.png" />
+    <title>Finding Your Way | Maro &amp; Anienam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,400;0,500;1,400&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="directions-page">
+    <div class="topline">
+      WITH JOY IN OUR HEARTS, WE INVITE YOU TO CELEBRATE WITH US
+    </div>
+    <header>
+      <a class="logo" href="index.html">M <i>&amp;</i> A</a>
+      <button id="menu" aria-label="Toggle navigation">☰</button>
+      <nav id="nav" aria-label="Main navigation">
+        <a href="index.html#story">OUR STORY</a>
+        <a href="index.html#events">THE CELEBRATION</a>
+        <a href="index.html#gallery">GALLERY</a>
+        <a class="navrsvp" href="index.html#rsvp">RSVP</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="directions-hero">
+        <small>THE CELEBRATION VENUE</small>
+        <h1>Finding <em>Your Way</em></h1>
+        <p>
+          Treasure Baptist Church is conveniently located in the Umuagu area
+          of Asaba, just off Direct Labour Agency (DLA) Road. The church is
+          approximately 4–7 minutes from either Koka Junction or DLA Junction.
+        </p>
+      </section>
+
+      <section class="directions-content" aria-label="Venue directions">
+        <article class="directions-card">
+          <div class="directions-details">
+            <small>VENUE</small>
+            <h2>Treasure Baptist Church</h2>
+            <address>
+              Destination: Treasure Baptist Church, 1 Ozoemena Oyiboka Street,
+              Umuagu, Asaba, Delta State.
+            </address>
+            <p class="directions-intro">
+              For easier navigation, use the Google Maps directions links below.
+            </p>
+            <div class="route-directions">
+              <section>
+                <h3>Coming from Koka Junction</h3>
+                <p>
+                  Take the Benin–Onitsha Expressway (A232) and turn onto
+                  Amaechi Agusi Street, connecting to Ozoemena Oyiboka Street.
+                  Alternatively, you can travel via Falcon Club Road and DLA
+                  Road.
+                </p>
+                <a
+                  class="directions-route-link"
+                  href="https://www.google.com/maps/dir/?api=1&amp;origin=Koka%20Junction%2C%20Asaba%2C%20Nigeria&amp;destination=Treasure%20Baptist%20Church%2C%201%20Ozoemena%20Oyiboka%20Street%2C%20Umuagu%2C%20Asaba%2C%20Delta%20State%2C%20Nigeria&amp;travelmode=driving"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Coming from Koka Junction? Get directions →</a
+                >
+              </section>
+              <section>
+                <h3>Coming from DLA Junction (Summit Road)</h3>
+                <p>
+                  Head straight along Direct Labour Agency (DLA) Road.
+                  Ozoemena Oyiboka Street branches off DLA Road and leads to
+                  the church.
+                </p>
+                <a
+                  class="directions-route-link"
+                  href="https://www.google.com/maps/dir/?api=1&amp;origin=DLA%20Junction%2C%20Summit%20Road%2C%20Asaba%2C%20Nigeria&amp;destination=Treasure%20Baptist%20Church%2C%201%20Ozoemena%20Oyiboka%20Street%2C%20Umuagu%2C%20Asaba%2C%20Delta%20State%2C%20Nigeria&amp;travelmode=driving"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >Coming from DLA Junction (Summit Road)? Get directions →</a
+                >
+              </section>
+            </div>
+          </div>
+          <div class="directions-map">
+            <iframe
+              title="Map showing Treasure Baptist Church in Umuagu, Asaba"
+              src="https://www.google.com/maps?q=Treasure%20Baptist%20Church%2C%201%20Ozoemena%20Oyiboka%20Street%2C%20Umuagu%2C%20Asaba%2C%20Delta%20State%2C%20Nigeria&amp;output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </article>
+        <a class="btn dark directions-back" href="index.html#events"
+          >BACK TO THE CELEBRATION</a
+        >
+      </section>
+    </main>
+
+    <footer>
+      <b>M &amp; A</b>
+      <div class="footer-signature">
+        <span>With love, Maro &amp; Anienam</span>
+        <small>MADE WITH LOVE</small>
+      </div>
+      <b aria-hidden="true">♥</b>
+    </footer>
+
+    <script>
+      const menu = document.getElementById("menu");
+      const nav = document.getElementById("nav");
+      menu.addEventListener("click", () => nav.classList.toggle("open"));
+    </script>
+  </body>
+</html>
